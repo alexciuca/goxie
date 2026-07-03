@@ -1,0 +1,19 @@
+package internal
+
+import(
+	"net/http"
+) 
+
+func Authorization(next http.Handler) http.Handler{
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		secretToken := "my-local-secret"
+		incomingToken := r.Header.Get("X-Proxy-Auth")
+
+		if secretToken != incomingToken {
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		} 
+		
+		next.ServeHTTP(w, r)
+	})
+}
