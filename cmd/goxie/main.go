@@ -26,7 +26,9 @@ func main() {
 		os.Exit(1)
 	}
 
-	handler := middleware.Logging(proxy.New(rr))
+	// Logging wraps Authorization so rejected (401) requests show up in the
+	// access log too.
+	handler := middleware.Logging(middleware.Authorization(proxy.New(rr)))
 
 	// An explicit http.Server (instead of http.ListenAndServe) so we can set
 	// timeouts against slow clients and shut down gracefully.
